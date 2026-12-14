@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Movie Magic</title>
+<style>
+*{box-sizing:border-box}body{font-family:system-ui,Segoe UI,Roboto,Arial;background:#f5f7fa;color:#111;margin:0}
+.container{max-width:1200px;margin:0 auto;padding:20px}
+nav{display:flex;align-items:center;justify-content:space-between;background:#fff;padding:12px 24px;border-bottom:1px solid #e5e7eb;margin-bottom:24px}
+.brand{font-size:1.4rem;font-weight:700;color:#2563eb;text-decoration:none}
+nav a{color:#4b5563;text-decoration:none;margin-left:18px;padding:6px 12px;border-radius:6px}
+nav a:hover{background:#eff6ff;color:#2563eb}
+nav a.active{color:#2563eb;font-weight:600}
+h1{font-size:2rem;margin-bottom:16px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+input,select{padding:8px 10px;border:1px solid #d1d5db;border-radius:8px;font-size:14px}
+button{background:#2563eb;color:#fff;border:none;padding:8px 14px;border-radius:8px;cursor:pointer;font-weight:600}
+button:hover{background:#1d4ed8}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:20px}
+.card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:16px;display:flex;flex-direction:col}
+.movie-img{height:140px;border-radius:8px;background:#e5e7eb;margin-bottom:10px;display:flex;align-items:center;justify-content:center;color:#6b7280;font-size:13px}
+.meta{font-size:12px;color:#6b7280;display:flex;gap:8px;margin-bottom:8px}
+.title{font-weight:700;font-size:16px;margin-bottom:4px}
+.price{font-size:16px;font-weight:700;color:#16a34a;margin-bottom:10px}
+.btn{width:100%}
+.flash{background:#fef3c7;border:1px solid #f59e0b;color:#92400e;padding:10px 14px;border-radius:8px;margin-bottom:16px}
+.flash.error{background:#fee2e2;border-color:#fca5a5;color:#991b1b}
+.flash.success{background:#d1fae5;border-color:#34d399;color:#065f46}
+.seats{display:flex;flex-wrap:wrap;gap:5px;margin-top:12px}
+.seat{width:26px;height:26px;display:flex;align-items:center;justify-content:center;border:1px solid #cbd5e1;border-radius:6px;cursor:pointer;user-select:none;font-size:11px}
+.seat.selected{background:#2563eb;color:#fff;border-color:#2563eb}
+.seat.booked{background:#e2e8f0;color:#94a3b8;cursor:not-allowed}
+.rowlabel{font-size:12px;color:#64748b;margin-right:6px}
+.screen{background:#2563eb;color:#fff;padding:6px 14px;border-radius:4px;display:inline-block;margin:0 auto 12px;font-size:12px}
+.total{margin-top:14px;font-size:18px;font-weight:700;color:#111;text-align:right}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #e5e7eb;border-radius:10px;overflow:hidden}
+th,td{padding:12px 14px;text-align:left;border-bottom:1px solid #eef2f7;font-size:14px}
+th{background:#f8fafc;font-weight:700;color:#475569}
+.empty{text-align:center;color:#6b7280;padding:30px}
+.footer{margin-top:40px;padding-top:20px;border-top:1px solid #e5e7eb;color:#6b7280;font-size:13px;text-align:center}
+.form{max-width:400px;margin:40px auto}
+.field{margin-bottom:16px}
+label{display:block;margin-bottom:6px;font-weight:600;color:#374151}
+.link{color:#2563eb;text-decoration:none}
+.auth-footer{text-align:center;margin-top:16px;font-size:14px;color:#6b7280}
+</style>
+</head>
+<body>
+<nav>
+  <a class="brand" href="{{ url_for('index') }}">Movie Magic</a>
+  <div>
+    {% if session.email %}
+      <a href="{{ url_for('my_bookings') }}">My Bookings</a>
+      <a href="{{ url_for('logout') }}" style="color:#dc2626">Logout</a>
+      <span style="margin-left:8px">Hi, {{ session.name }}</span>
+    {% else %}
+      <a href="{{ url_for('login') }}">Login</a>
+      <a href="{{ url_for('register') }}">Register</a>
+    {% endif %}
+  </div>
+</nav>
+
+<div class="container">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for cat, msg in messages %}
+        <div class="flash {{ cat }}">{{ msg }}</div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  {% block content %}{% endblock %}
+</div>
+
+<div class="footer">Movie Magic &middot; Flask + DynamoDB + SNS + EC2 &middot; AWS Cloud Project</div>
+</body>
+</html>

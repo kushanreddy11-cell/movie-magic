@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="form">
+<h1>{{ title }}</h1>
+<form method="post" action="{{ url_for(route) }}">
+  <div class="field"><label>Full Name</label><input type="text" name="name" required value="{{ request.form.get('name','') if route=='register' else '' }}"></div>
+  <div class="field"><label>Email</label><input type="email" name="email" required value="{{ request.form.get('email','') }}"></div>
+  <div class="field"><label>Password</label><input type="password" name="password" required></div>
+  <button class="btn">{{ button }}</button>
+</form>
+<div class="auth-footer">
+  {{ hint }} <a href="{{ other }}" class="link">{{ other_text }}</a>
+</div>
+</div>
+{% endblock %}

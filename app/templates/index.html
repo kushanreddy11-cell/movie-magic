@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Find a Movie</h1>
+<div class="filters">
+  <input type="text" id="q" placeholder="Search movie..." value="{{ request.args.get('q','') }}">
+  <select id="genre"><option value="">All Genres</option>{% for g in genres %}<option value="{{ g }}" {% if request.args.get('genre')==g %}selected{% endif %}>{{ g }}</option>{% endfor %}</select>
+  <select id="location"><option value="">All Locations</option>{% for l in locations %}<option value="{{ l }}" {% if request.args.get('location')==l %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+</div>
+{% if movies %}
+<div class="grid">
+{% for m in movies %}
+<a href="{{ url_for('movie', mid=m.movie_id) }}" class="card" style="text-decoration:none;color:inherit">
+  <div class="movie-img">{{ m.title }}</div>
+  <div class="meta">{{ m.location }} &middot; {{ m.language }} &middot; {{ m.duration }}</div>
+  <div class="title">{{ m.title }}</div>
+  <div class="meta">{{ m.genre }} &middot; ⭐ {{ m.rating }}</div>
+  <div class="price">Rs.{{ m.price }}</div>
+  <button class="btn">Book Seat</button>
+</a>
+{% endfor %}
+</div>
+{% else %}
+<div class="empty">No movies found.</div>
+{% endif %}
+<script>
+const q=document.getElementById('q'),g=document.getElementById('genre'),l=document.getElementById('location');
+const go=()=>location.search='?q='+encodeURIComponent(q.value)+'&genre='+g.value+'&location='+l.value;
+[q,g,l].forEach(el=>el.addEventListener('change',go));
+q.addEventListener('keyup',e=>{if(e.key==='Enter')go();});
+</script>
+{% endblock %}

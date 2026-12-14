@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block content %}
+<div style="max-width:760px;margin:auto">
+<h1>{{ movie.title }}</h1>
+<div class="meta">{{ movie.location }} &middot; {{ movie.language }} &middot; {{ movie.duration }} &middot; ⭐ {{ movie.rating }}</div>
+<div style="margin-top:8px">{{ movie.genre }}, {{ movie.showtime }} show</div>
+
+<div class="screen">SCREEN — this way</div>
+<div style="text-align:center">
+{% for row in "ABCDEFGHIJ" %}
+  <span class="rowlabel">{{ row }}</span>
+  {% for col in range(1,11) %}
+    {% set seat = row ~ col %}
+    <button class="seat {% if seat in booked %}booked{% endif %}" onclick="toggle('{{ seat }}')" id="s-{{ seat }}">{{ seat }}</button>
+  {% endfor %}<br>
+{% endfor %}
+</div>
+
+<div class="total">Total: Rs.<span id="amt">0</span> <span style="font-size:14px;font-weight:normal;color:#6b7280">(Rs.{{ movie.price }} per seat)</span></div>
+<form method="post" action="{{ url_for('book', mid=movie.movie_id) }}" id="bookf">
+  <input type="hidden" name="seats" id="seatlist">
+  <button class="btn" style="margin-top:14px">Confirm Booking</button>
+</form>
+<p class="empty" style="margin-top:10px">🟢 Available &nbsp; 🔴 Already booked</p>
+</div>
+<script>
+let sel=new Set();
+function toggle(s){
+  const b=document.getElementById('s-'+s);
+  if(booked.includes(s)){return;}
+  if(sel.has(s)){sel.delete(s);b.classList.remove('selected');}
+  else{sel.add(s);b.classList.add('selected');}
+  update();
+}
+function update(){
+  document.getElementById('amt').textContent={{ movie.price }}*sel.size;
+  document.getElementById('seatlist').value=[...sel].join(',');
+}
+const booked={{ booked | tojson }};
+booked.forEach(s=>{const b=document.getElementById('s-'+s);if(b)b.classList.add('booked')});
+update();
+</script>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="form">
+<h1>Log In</h1>
+<form method="post" action="{{ url_for('login') }}">
+  <div class="field"><label>Email</label><input type="email" name="email" required></div>
+  <div class="field"><label>Password</label><input type="password" name="password" required></div>
+  <button class="btn">Sign In</button>
+</form>
+<div class="auth-footer">New here? <a href="{{ url_for('register') }}" class="link">Create an account</a></div>
+</div>
+{% endblock %}

@@ -33,13 +33,16 @@ except Exception as e:
 
 # ---------- Local fallback data (only used before AWS setup) ----------
 SEED_MOVIES = [
-    {"movie_id":"m1","title":"Dangal Returns","genre":"Drama","location":"Hyderabad","language":"Hindi","duration":"2h 40m","rating":"9.1","price":250,"showtime":"6:00 PM"},
-    {"movie_id":"m2","title":"Galaxy Quest","genre":"Sci-Fi","location":"Bangalore","language":"English","duration":"2h 10m","rating":"8.4","price":300,"showtime":"9:00 PM"},
-    {"movie_id":"m3","title":"Love in Paris","genre":"Romance","location":"Chennai","language":"English","duration":"1h 55m","rating":"7.9","price":220,"showtime":"4:00 PM"},
-    {"movie_id":"m4","title":"RoboCop City","genre":"Action","location":"Hyderabad","language":"Telugu","duration":"2h 20m","rating":"8.7","price":280,"showtime":"7:30 PM"},
-    {"movie_id":"m5","title":"The Haunted House","genre":"Horror","location":"Mumbai","language":"Hindi","duration":"1h 45m","rating":"7.5","price":200,"showtime":"10:00 PM"},
-    {"movie_id":"m6","title":"Laugh Riot","genre":"Comedy","location":"Bangalore","language":"English","duration":"2h 05m","rating":"8.2","price":240,"showtime":"5:00 PM"},
+    {"movie_id":"m1","title":"Avengers: Doomsday","genre":"Sci-Fi / Action","location":"Mumbai","language":"English","duration":"2h 48m","rating":"9.2","price":350,"showtime":"19:00 PM","release_date":"Now Showing"},
+    {"movie_id":"m2","title":"Dune: Part Three","genre":"Sci-Fi / Epic","location":"Mumbai","language":"English","duration":"2h 45m","rating":"8.8","price":320,"showtime":"21:00 PM","release_date":"Now Showing"},
+    {"movie_id":"m3","title":"The Batman","genre":"Crime / Action / Noir","location":"Mumbai","language":"English","duration":"2h 20m","rating":"8.9","price":300,"showtime":"18:00 PM","release_date":"Now Showing"},
+    {"movie_id":"m4","title":"Spider-Man: Brand New Day","genre":"Action / Adventure","location":"Mumbai","language":"English","duration":"2h 10m","rating":"8.4","price":280,"showtime":"18:00 PM","release_date":"Now Showing"},
+    {"movie_id":"m5","title":"Avengers: Secret Wars","genre":"Sci-Fi / Superhero","location":"Mumbai","language":"English","duration":"2h 30m","rating":"8.5","price":330,"showtime":"19:30 PM","release_date":"Dec 18"},
+    {"movie_id":"m6","title":"Ramayana: Part 1","genre":"Epic / Mythology","location":"Mumbai","language":"Hindi","duration":"3h 00m","rating":"9.0","price":300,"showtime":"18:30 PM","release_date":"Dec 20"},
+    {"movie_id":"m7","title":"The Odyssey","genre":"Adventure / Epic","location":"Mumbai","language":"English","duration":"3h 10m","rating":"8.7","price":310,"showtime":"20:00 PM","release_date":"Dec 22"},
+    {"movie_id":"m8","title":"Spirit","genre":"Action / Thriller","location":"Mumbai","language":"English","duration":"2h 05m","rating":"8.6","price":270,"showtime":"19:00 PM","release_date":"Dec 25"}
 ]
+
 local_users, local_bookings = {}, []
 
 def table(name):
@@ -85,7 +88,7 @@ def get_booked_seats(mid):
     for b in items:
         if b["movie_id"] == mid:
             seats.update(b.get("seats", []))
-    return seats
+    return list(seats)
 
 def create_booking(booking):
     if dynamodb: table(BOOKINGS_TABLE).put_item(Item=booking)
@@ -118,7 +121,8 @@ def index():
     movies = list_movies(q=request.args.get("q",""), genre=request.args.get("genre",""), location=request.args.get("location",""))
     genres = ["Action","Comedy","Drama","Horror","Romance","Sci-Fi"]
     locations = ["Bangalore","Chennai","Hyderabad","Mumbai"]
-    return render_template("index.html", movies=movies, genres=genres, locations=locations)
+    hero_movie = movies[0] if movies else None
+    return render_template("index.html", movies=movies, hero_movie=hero_movie, genres=genres, locations=locations)
 
 @app.route("/register", methods=["GET","POST"])
 def register():
@@ -161,7 +165,7 @@ def book(mid):
     chosen = [s.strip() for v in raw for s in v.split(",") if s.strip()]
     if not chosen:
         flash("Please select at least one seat"); return redirect(url_for("movie", mid=mid))
-    conflict = set(chosen) & get_booked_seats(mid)
+    conflict = set(chosen) & set(get_booked_seats(mid))
     if conflict:
         flash(f"Seats already booked: {', '.join(sorted(conflict))}"); return redirect(url_for("movie", mid=mid))
     user = get_user(session["email"])
@@ -175,12 +179,20 @@ def book(mid):
     create_booking(booking)
     send_confirmation_email(booking, user)   # -> SNS
     flash(f"Booking confirmed! ID {booking['booking_id']} - confirmation sent via SNS email.")
-    return redirect(url_for("my_bookings"))
+    return redirect(url_for("ticket", bid=booking["booking_id"]))
 
 @app.route("/my-bookings")
 def my_bookings():
     if "email" not in session: return redirect(url_for("login"))
     return render_template("bookings.html", bookings=user_bookings(session["email"]))
+
+@app.route("/ticket/<bid>")
+def ticket(bid):
+    if "email" not in session: return redirect(url_for("login"))
+    bookings = user_bookings(session["email"])
+    b = next((x for x in bookings if x["booking_id"] == bid), None)
+    if not b: flash("Booking not found"); return redirect(url_for("my_bookings"))
+    return render_template("ticket.html", booking=b, user={"email":session["email"],"name":session.get("name","Guest")})
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=True)

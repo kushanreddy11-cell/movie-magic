@@ -1,43 +1,86 @@
 {% extends "base.html" %}
 {% block content %}
-<div style="max-width:760px;margin:auto">
-<h1>{{ movie.title }}</h1>
-<div class="meta">{{ movie.location }} &middot; {{ movie.language }} &middot; {{ movie.duration }} &middot; ⭐ {{ movie.rating }}</div>
-<div style="margin-top:8px">{{ movie.genre }}, {{ movie.showtime }} show</div>
+<section style="padding:44px 0 100px">
+  <div style="display:flex;gap:36px;flex-wrap:wrap">
+    <div style="flex:0 0 260px">
+      <img src="{{ url_for('static', filename='images/posters/' + movie.title|lower|replace(' ','-')|replace(':','')|replace('\'','') + '.svg') }}" alt="{{ movie.title }}" style="width:260px;border-radius:20px;box-shadow:0 20px 40px rgba(0,0,0,.45)" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 300 450%22><rect width=%22300%22 height=%22450%22 fill=%22%23141B2D%22/><text x=%22150%22 y=%22225%22 text-anchor=%22middle%22 fill=%22%23F5C518%22 font-family=%22Arial%22 font-weight=%22bold%22 font-size=%2222%22>{{ movie.title }}</text></svg>'">
+    </div>
+    <div style="flex:1;min-width:280px">
+      <h1 style="font-family:'Outfit';font-size:2.4rem;font-weight:900;margin:0 0 10px">{{ movie.title }}</h1>
+      <div style="font-size:14px;color:#9aa3b2;display:flex;gap:12px;flex-wrap:wrap;margin-bottom:8px">
+        <span><span style="color:#F5C518;font-weight:800">★</span> {{ movie.rating }}/10</span>
+        <span>{{ movie.genre }}</span><span>{{ movie.duration }}</span><span>{{ movie.language }}</span>
+      </div>
+      <div style="font-size:13px;color:#7c8394">{{ movie.location }} · {{ movie.showtime }} show · ₹{{ movie.price }} base</div>
 
-<div class="screen">SCREEN — this way</div>
-<div style="text-align:center">
-{% for row in "ABCDEFGHIJ" %}
-  <span class="rowlabel">{{ row }}</span>
-  {% for col in range(1,11) %}
-    {% set seat = row ~ col %}
-    <button class="seat {% if seat in booked %}booked{% endif %}" onclick="toggle('{{ seat }}')" id="s-{{ seat }}">{{ seat }}</button>
-  {% endfor %}<br>
-{% endfor %}
+      <div style="margin-top:28px">
+        <div style="width:100%;max-width:520px;height:28px;border-top:4px solid #E50914;border-radius:50%;margin:0 auto;opacity:0.9"></div>
+        <div style="text-align:center;font-size:10px;letter-spacing:3px;color:#E50914;font-weight:800;margin:6px 0 18px">SCREEN THIS WAY</div>
+
+        <div style="display:flex;gap:14px;justify-content:center;margin-bottom:18px;font-size:12px;color:#cfd7e0;flex-wrap:wrap">
+          <span><span style="display:inline-block;width:14px;height:14px;background:#f5c518;border-radius:4px"></span> VIP Recliner &#8377;450</span>
+          <span><span style="display:inline-block;width:14px;height:14px;background:#8b5cf6;border-radius:4px"></span> Executive &#8377;320</span>
+          <span><span style="display:inline-block;width:14px;height:14px;background:#374151;border-radius:4px"></span> Classic &#8377;{{ movie.price }}</span>
+          <span><span style="display:inline-block;width:14px;height:14px;background:#111827;border:1px solid #374151;border-radius:4px"></span> Booked</span>
+        </div>
+
+        <div id="seatMap" style="display:flex;flex-direction:column;gap:8px;max-width:600px">
+          {% for row in "ABCDEFGHIJ" %}
+          <div style="display:flex;gap:7px;align-items:center">
+            <span style="width:20px;font-size:12px;font-weight:700;color:#7c8394">{{ row }}</span>
+            {% for col in range(1,11) %}
+              {% set seat = row ~ col %}
+              {% set tier = 'VIP Recliner' if row in ['A','B'] else 'Executive' if row in ['C','D','E','F','G'] else 'Classic' %}
+              {% set price = 450 if tier=='VIP Recliner' else 320 if tier=='Executive' else movie.price %}
+              <button type="button" class="seat {% if seat in booked %}booked{% endif %}" data-seat="{{ seat }}" data-row="{{ row }}" data-col="{{ col }}" data-tier="{{ tier }}" data-price="{{ price }}" title="{{ row }}{{ col }} &middot; {{ tier }} &middot; ₹{{ price }}" style="width:34px;height:34px;border-radius:9px;font-size:11px;font-weight:700;border:1px solid #1f2a3e;background:{% if row in ['A','B'] %}#f5c518{% elif row in ['C','D','E','F','G'] %}#8b5cf6{% else %}#374151{% endif %};color:{% if row in ['A','B'] %}#141b2d{% else %}#fff{% endif %};cursor:{% if seat in booked %}not-allowed{% else %}pointer{% endif %};opacity:{% if seat in booked %}0.35{% else %}1{% endif %}" {% if seat in booked %}disabled{% endif %}>{{ seat }}</button>
+            {% endfor %}
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="checkoutBar" style="position:fixed;left:0;right:0;bottom:0;background:rgba(11,15,25,0.92);backdrop-filter:blur(10px);border-top:1px solid #1f2a3e;padding:14px 0;z-index:50">
+  <div class="container" style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap">
+    <div style="font-size:14px">
+      <div><span id="selCount" style="font-weight:800;color:#fff">0 seats</span> <span id="selList" style="color:#9aa3b2;font-size:13px"></span></div>
+      <div style="font-size:12px;color:#7c8394">Subtotal &#8377;<span id="subtotal">0</span> + Convenience &#8377;<span id="fee">0</span> = <strong style="color:#F5C518">&#8377;<span id="total">0</span></strong></div>
+    </div>
+    <form method="post" action="{{ url_for('book', mid=movie.movie_id) }}" id="bookf">
+      <input type="hidden" name="seats" id="seatlist">
+      <button type="submit" class="btn-accent" style="padding:12px 22px;font-size:14px">Confirm Booking</button>
+    </form>
+  </div>
 </div>
 
-<div class="total">Total: Rs.<span id="amt">0</span> <span style="font-size:14px;font-weight:normal;color:#6b7280">(Rs.{{ movie.price }} per seat)</span></div>
-<form method="post" action="{{ url_for('book', mid=movie.movie_id) }}" id="bookf">
-  <input type="hidden" name="seats" id="seatlist">
-  <button class="btn" style="margin-top:14px">Confirm Booking</button>
-</form>
-<p class="empty" style="margin-top:10px">🟢 Available &nbsp; 🔴 Already booked</p>
-</div>
 <script>
-let sel=new Set();
-function toggle(s){
-  const b=document.getElementById('s-'+s);
-  if(booked.includes(s)){return;}
-  if(sel.has(s)){sel.delete(s);b.classList.remove('selected');}
-  else{sel.add(s);b.classList.add('selected');}
-  update();
-}
-function update(){
-  document.getElementById('amt').textContent={{ movie.price }}*sel.size;
-  document.getElementById('seatlist').value=[...sel].join(',');
-}
+let sel=new Map();
 const booked={{ booked | tojson }};
-booked.forEach(s=>{const b=document.getElementById('s-'+s);if(b)b.classList.add('booked')});
-update();
+function updateBar(){
+  let total=0, fee=0;
+  sel.forEach(v=>total+=v);
+  fee = sel.size? Math.round(total*0.08) : 0;
+  document.getElementById('selCount').textContent = sel.size + (sel.size===1?' seat':' seats') + ' selected';
+  document.getElementById('selList').textContent = sel.size? '— ' + [...sel.keys()].join(', ') : '';
+  document.getElementById('subtotal').textContent = total;
+  document.getElementById('fee').textContent = fee;
+  document.getElementById('total').textContent = total+fee;
+  document.getElementById('seatlist').value = [...sel.keys()].join(',');
+}
+document.querySelectorAll('.seat').forEach(b=>{
+  b.addEventListener('click',()=>{
+    if(b.classList.contains('booked')||b.disabled) return;
+    const s=b.dataset.seat, p=parseInt(b.dataset.price);
+    if(sel.has(s)){ sel.delete(s); b.style.outline=''; b.style.boxShadow=''; }
+    else{ sel.set(s,p); b.style.outline='2px solid #F5C518'; b.style.boxShadow='0 0 12px rgba(229,9,20,.6)'; }
+    updateBar();
+  });
+});
+document.getElementById('bookf').addEventListener('submit',e=>{
+  if(sel.size===0){ e.preventDefault(); alert('Please select at least one seat'); }
+});
+updateBar();
 </script>
 {% endblock %}

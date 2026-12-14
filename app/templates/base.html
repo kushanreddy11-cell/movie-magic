@@ -3,63 +3,152 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Movie Magic</title>
+<title>{% block title %}Movie Magic{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&family=Outfit:wght@700;900&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box}body{font-family:system-ui,Segoe UI,Roboto,Arial;background:#f5f7fa;color:#111;margin:0}
-.container{max-width:1200px;margin:0 auto;padding:20px}
-nav{display:flex;align-items:center;justify-content:space-between;background:#fff;padding:12px 24px;border-bottom:1px solid #e5e7eb;margin-bottom:24px}
-.brand{font-size:1.4rem;font-weight:700;color:#2563eb;text-decoration:none}
-nav a{color:#4b5563;text-decoration:none;margin-left:18px;padding:6px 12px;border-radius:6px}
-nav a:hover{background:#eff6ff;color:#2563eb}
-nav a.active{color:#2563eb;font-weight:600}
-h1{font-size:2rem;margin-bottom:16px}
-.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
-input,select{padding:8px 10px;border:1px solid #d1d5db;border-radius:8px;font-size:14px}
-button{background:#2563eb;color:#fff;border:none;padding:8px 14px;border-radius:8px;cursor:pointer;font-weight:600}
-button:hover{background:#1d4ed8}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:20px}
-.card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:16px;display:flex;flex-direction:col}
-.movie-img{height:140px;border-radius:8px;background:#e5e7eb;margin-bottom:10px;display:flex;align-items:center;justify-content:center;color:#6b7280;font-size:13px}
-.meta{font-size:12px;color:#6b7280;display:flex;gap:8px;margin-bottom:8px}
-.title{font-weight:700;font-size:16px;margin-bottom:4px}
-.price{font-size:16px;font-weight:700;color:#16a34a;margin-bottom:10px}
-.btn{width:100%}
-.flash{background:#fef3c7;border:1px solid #f59e0b;color:#92400e;padding:10px 14px;border-radius:8px;margin-bottom:16px}
-.flash.error{background:#fee2e2;border-color:#fca5a5;color:#991b1b}
-.flash.success{background:#d1fae5;border-color:#34d399;color:#065f46}
-.seats{display:flex;flex-wrap:wrap;gap:5px;margin-top:12px}
-.seat{width:26px;height:26px;display:flex;align-items:center;justify-content:center;border:1px solid #cbd5e1;border-radius:6px;cursor:pointer;user-select:none;font-size:11px}
-.seat.selected{background:#2563eb;color:#fff;border-color:#2563eb}
-.seat.booked{background:#e2e8f0;color:#94a3b8;cursor:not-allowed}
-.rowlabel{font-size:12px;color:#64748b;margin-right:6px}
-.screen{background:#2563eb;color:#fff;padding:6px 14px;border-radius:4px;display:inline-block;margin:0 auto 12px;font-size:12px}
-.total{margin-top:14px;font-size:18px;font-weight:700;color:#111;text-align:right}
-table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #e5e7eb;border-radius:10px;overflow:hidden}
-th,td{padding:12px 14px;text-align:left;border-bottom:1px solid #eef2f7;font-size:14px}
-th{background:#f8fafc;font-weight:700;color:#475569}
-.empty{text-align:center;color:#6b7280;padding:30px}
-.footer{margin-top:40px;padding-top:20px;border-top:1px solid #e5e7eb;color:#6b7280;font-size:13px;text-align:center}
-.form{max-width:400px;margin:40px auto}
-.field{margin-bottom:16px}
-label{display:block;margin-bottom:6px;font-weight:600;color:#374151}
-.link{color:#2563eb;text-decoration:none}
-.auth-footer{text-align:center;margin-top:16px;font-size:14px;color:#6b7280}
+:root{
+  --ink:#eef2f7;
+  --bg:#0B0F19;
+  --card:#141B2D;
+  --accent:#E50914;
+  --accent-glow:#ff3a2c;
+  --gold:#F5C518;
+  --gold-glow:#ffd24d;
+  --muted:#9aa3b2;
+  --border:#1f2a3e;
+  --shadow:0 20px 40px rgba(0,0,0,0.35);
+  --radius:16px;
+  --transition:all 0.25s cubic-bezier(0.16,1,0.3,1);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:"Plus Jakarta Sans",system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);margin:0;line-height:1.5;-webkit-font-smoothing:antialiased}
+.container{max-width:1180px;margin:0 auto;padding:0 22px}
+
+/* ---------- Navbar ---------- */
+header{background:rgba(11,15,25,0.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:60}
+.header-inner{display:flex;align-items:center;justify-content:space-between;height:64px}
+.brand{font-family:"Outfit",sans-serif;font-size:1.5rem;font-weight:900;color:#fff;text-decoration:none;letter-spacing:-0.4px;display:flex;align-items:center;gap:10px}
+.reel{width:34px;height:34px;background:radial-gradient(circle at 30% 30%,#5a6274 0%,#1a2030 100%);border-radius:50%;border:2px solid #374151;box-shadow:inset 0 0 0 4px #1a2030,0 0 0 2px #6b7280}
+.reel::before{content:"";position:absolute;left:50%;top:50%;width:10px;height:10px;background:#374151;border-radius:50%;transform:translate(-50%,-50%)}
+.nav-center{display:none;gap:22px}
+.nav-links a{color:#cfd7e0;text-decoration:none;font-weight:500;font-size:14px}
+.nav-links a:hover{color:#fff}
+.nav-right{display:flex;align-items:center;gap:12px}
+.city-pill{display:flex;align-items:center;gap:7px;padding:6px 12px;background:rgba(255,255,255,0.06);border:1px solid var(--border);border-radius:20px;color:#cfd7e0;font-size:13px;font-weight:600}
+.btn-ghost{background:transparent;border:1px solid var(--border);color:#cfd7e0;padding:8px 16px;border-radius:10px;font-weight:600;font-size:13px;cursor:pointer}
+.btn-ghost:hover{background:rgba(255,255,255,0.04);border-color:#5b6271}
+.btn-accent{background:linear-gradient(135deg,#E50914,#c40610);color:#fff;border:none;padding:9px 18px;border-radius:10px;font-weight:700;font-size:13px;cursor:pointer;box-shadow:0 0 14px rgba(229,9,20,0.35)}
+.btn-accent:hover{filter:brightness(1.12);box-shadow:0 0 20px rgba(229,9,20,0.55)}
+.btn-accent:active{transform:translateY(-1px)}
+
+/* ---------- Hero ---------- */
+.hero{position:relative;padding:90px 0 48px;overflow:hidden}
+.hero-bg{position:absolute;inset:0;background:linear-gradient(180deg,#0a0e1a 0%,#0B0F19 60%,#0B0F19 100%);z-index:-1}
+.hero-card{position:relative;background:rgba(20,27,45,0.55);border:1px solid var(--border);border-radius:28px;padding:30px 34px;display:flex;flex-wrap:wrap;align-items:center;gap:24px;box-shadow:var(--shadow)}
+.hero-rank{display:flex;align-items:center;gap:8px;font-weight:900;color:#fff;font-size:13px}
+.hero-rank span{width:18px;height:18px;background:#F5C518;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#141b2d;font-size:10px;font-family:"Outfit",sans-serif}
+.hero-content{flex:1 1 420px}
+.hero-eyebrow{font-size:11px;font-weight:800;letter-spacing:3px;color:#F5C518;text-transform:uppercase;margin:0 0 10px}
+.hero-title{font-family:"Outfit",sans-serif;font-size:2.6rem;font-weight:900;line-height:1.05;margin:0 0 12px;letter-spacing:-1px}
+.hero-meta{font-size:13px;color:#9aa3b2;display:flex;gap:10px;margin-bottom:16px}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:12px;font-size:11px;font-weight:700;color:#fff;text-transform:uppercase;letter-spacing:.4px}
+.badge.imax{background:#0ea5e9;color:#fff}
+.badge.dolby{background:#8b5cf6;color:#fff}
+.badge.rating{background:#16a34a;color:#fff}
+.btn-hero{background:linear-gradient(135deg,#E50914,#c40610);color:#fff;border:none;padding:14px 26px;border-radius:14px;font-weight:800;font-size:15px;cursor:pointer;box-shadow:0 0 18px rgba(229,9,20,0.4);transition:var(--transition)}
+.btn-hero:hover{filter:brightness(1.15);transform:translateY(-2px);box-shadow:0 0 28px rgba(229,9,20,0.6)}
+.hero-trailer{margin-left:10px;background:rgba(255,255,255,0.06);border:1px solid var(--border);color:#cfd7e0;padding:13px 20px;border-radius:14px;font-weight:700;font-size:14px;cursor:pointer;display:flex;align-items:center;gap:8px;transition:var(--transition)}
+.hero-trailer:hover{border-color:#5b6271;color:#fff}
+
+/* ---------- Tabs ---------- */
+.tabs-wrap{padding:0 0 20px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{background:transparent;border:1px solid var(--border);color:#9aa3b2;padding:10px 18px;border-radius:10px;font-weight:700;font-size:13px;cursor:pointer;transition:var(--transition)}
+.tab.active{background:#E50914;border-color:#E50914;color:#fff}
+.tab:hover:not(.active){border-color:#5b6271;color:#fff}
+.notify{margin-left:6px;background:transparent;border:1px solid #374151;color:#9aa3b2;padding:9px 16px;border-radius:10px;font-size:12px;font-weight:600;cursor:pointer}
+.notify.on{border-color:#F5C518;color:#F5C518}
+
+/* ---------- Movie grid ---------- */
+.movies{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:22px;padding:4px 0}
+.card{background:var(--card);border:1px solid var(--border);border-radius:20px;overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column;text-decoration:none;color:inherit;transition:var(--transition);position:relative}
+.card:hover{transform:translateY(-6px);border-color:#4b5563;box-shadow:0 30px 50px rgba(0,0,0,0.45)}
+.poster-wrap{position:relative;width:100%;aspect-ratio:2/3;overflow:hidden;background:#0b0f19}
+.poster{width:100%;height:100%;object-fit:cover;transition:transform 0.4s ease}
+.card:hover .poster{transform:scale(1.05)}
+.poster-fallback{width:100%;height:100%;background:linear-gradient(135deg,#141b2d 0%,#0d1525 100%);display:flex;align-items:center;justify-content:center;color:#6b7280;font-size:11px;font-weight:600}
+.card-body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px}
+.meta{font-size:11.5px;color:#7c8394;display:flex;gap:8px}
+.rating{font-weight:800;color:#F5C518}
+.title{font-weight:800;font-size:15.5px;color:#fff;margin:0}
+.tag-row{margin-top:auto;display:flex;gap:8px}
+.tag{background:#0d1525;border:1px solid var(--border);color:#9aa3b2;padding:3px 9px;border-radius:8px;font-size:10px;font-weight:700}
+.btn-card{margin-top:auto;padding:10px;background:linear-gradient(135deg,#E50914,#c40610);color:#fff;border:none;border-radius:12px;font-weight:800;font-size:13px;cursor:pointer;width:100%;transition:var(--transition)}
+.btn-card:hover{filter:brightness(1.15);box-shadow:0 0 18px rgba(229,9,20,0.5)}
+.empty{grid-column:1/-1;text-align:center;color:#7c8394;padding:48px 0;font-size:16px}
+
+/* ---------- Flash ---------- */
+.flash{padding:12px 16px;border-radius:12px;margin:0 0 20px;font-size:14px;font-weight:600;background:#1a2030;border:1px solid #374151;color:#cfd7e0}
+.flash.success{background:#0d3a2b;border-color:#16a34a;color:#86efac}
+.flash.error{background:#3f1111;border-color:#f87171;color:#fecaca}
+
+/* ---------- Auth ---------- */
+.form{max-width:410px;margin:48px auto;padding:0 22px}
+.form h1{font-family:"Outfit",sans-serif;font-size:2.2rem;font-weight:900;margin:0 0 8px}
+.form p{color:#9aa3b2;margin-bottom:30px}
+.field{margin-bottom:18px}
+.field label{display:block;margin-bottom:7px;font-weight:600;font-size:13px;color:#cfd7e0}
+.field input{width:100%;padding:12px 14px;border:1px solid var(--border);border-radius:12px;font-size:15px;background:#0b0f19;color:#fff}
+.field input:focus{outline:none;border-color:#5b6271}
+button{background:linear-gradient(135deg,#E50914,#c40610);color:#fff;border:none;padding:12px 20px;border-radius:12px;cursor:pointer;font-weight:800;font-size:15px;width:100%;box-shadow:0 0 14px rgba(229,9,20,0.35);transition:var(--transition)}
+button:hover{filter:brightness(1.12)}
+.auth-footer{margin-top:18px;text-align:center;color:#9aa3b2;font-size:14px}
+.auth-footer a{color:#E50914;text-decoration:none;font-weight:700}
+
+/* ---------- Bookings ---------- */
+.bookings{padding:48px 0}
+.bookings h1{font-family:"Outfit",sans-serif;font-size:2.6rem;font-weight:900;margin:0 0 24px}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:20px;overflow:hidden;box-shadow:var(--shadow)}
+th,td{padding:16px;text-align:left;border-bottom:1px solid var(--border);font-size:14px}
+th{background:#0d1525;font-weight:800;color:#9aa3b2;font-size:11px;letter-spacing:.6px}
+tbody tr:last-child td{border-bottom:none}
+.empty{grid-column:1/-1;text-align:center;color:#7c8394;padding:48px 0;font-size:16px}
+
+/* ---------- Footer ---------- */
+footer{margin:60px 0 30px;padding-top:24px;border-top:1px solid var(--border);color:#7c8394;font-size:13px;text-align:center}
+
+@media (max-width:640px){
+  .hero-title{font-size:1.9rem}
+  .hero-card{flex-direction:column;align-items:flex-start}
+  .btn-hero{width:100%}
+  .hero-trailer{width:100%;justify-content:center;margin-top:12px}
+}
 </style>
 </head>
 <body>
-<nav>
-  <a class="brand" href="{{ url_for('index') }}">Movie Magic</a>
-  <div>
-    {% if session.email %}
-      <a href="{{ url_for('my_bookings') }}">My Bookings</a>
-      <a href="{{ url_for('logout') }}" style="color:#dc2626">Logout</a>
-      <span style="margin-left:8px">Hi, {{ session.name }}</span>
-    {% else %}
-      <a href="{{ url_for('login') }}">Login</a>
-      <a href="{{ url_for('register') }}">Register</a>
-    {% endif %}
+<header>
+  <div class="container header-inner">
+    <a class="brand" href="{{ url_for('index') }}">
+      <div class="reel" aria-hidden="true"></div>Movie Magic
+    </a>
+    <div class="nav-center nav-links">
+      <a href="{{ url_for('index') }}">Home</a>
+      {% if session.email %}<a href="{{ url_for('my_bookings') }}">My Bookings</a>{% endif %}
+    </div>
+    <div class="nav-right">
+      <div class="city-pill">📍 Mumbai</div>
+      {% if session.email %}
+        <a href="{{ url_for('logout') }}" class="btn-ghost" style="color:#ff6b6b">Logout</a>
+      {% else %}
+        <a href="{{ url_for('login') }}" class="btn-ghost">Login</a>
+        <a href="{{ url_for('register') }}" class="btn-accent">Register</a>
+      {% endif %}
+    </div>
   </div>
-</nav>
+</header>
 
 <div class="container">
   {% with messages = get_flashed_messages(with_categories=true) %}
@@ -73,6 +162,6 @@ label{display:block;margin-bottom:6px;font-weight:600;color:#374151}
   {% block content %}{% endblock %}
 </div>
 
-<div class="footer">Movie Magic &middot; Flask + DynamoDB + SNS + EC2 &middot; AWS Cloud Project</div>
+<footer>Movie Magic &middot; Flask + DynamoDB + SNS + EC2</footer>
 </body>
 </html>

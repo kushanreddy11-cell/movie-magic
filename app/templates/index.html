@@ -1,31 +1,93 @@
 {% extends "base.html" %}
 {% block content %}
-<h1>Find a Movie</h1>
-<div class="filters">
-  <input type="text" id="q" placeholder="Search movie..." value="{{ request.args.get('q','') }}">
-  <select id="genre"><option value="">All Genres</option>{% for g in genres %}<option value="{{ g }}" {% if request.args.get('genre')==g %}selected{% endif %}>{{ g }}</option>{% endfor %}</select>
-  <select id="location"><option value="">All Locations</option>{% for l in locations %}<option value="{{ l }}" {% if request.args.get('location')==l %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+
+<section class="hero">
+  <div class="hero-card">
+    <div class="hero-rank"><span>1</span> <span style="margin-left:4px;font-size:12px;letter-spacing:.4px">PREMIERE</span></div>
+    <div class="hero-content">
+      <div class="hero-eyebrow">Featured Premiere</div>
+      <h1 class="hero-title">Avengers: Doomsday</h1>
+      <div class="hero-meta">
+        <span class="badge rating">★ 9.2/10</span>
+        <span class="badge imax">IMAX 3D</span>
+        <span class="badge dolby">Dolby Atmos</span>
+        <span style="margin-left:6px;color:#9aa3b2">2h 48m · UA 13+</span>
+      </div>
+      <a href="{{ url_for('movie', mid=hero_movie.movie_id) if hero_movie else url_for('index') }}" class="btn-hero">Book Tickets</a>
+      <button type="button" class="hero-trailer" onclick="document.getElementById('trailerModal').style.display='flex'">▶ Watch Trailer</button>
+    </div>
+    <div style="flex:0 0 160px;max-width:160px;width:160px">
+      <img src="{{ url_for('static', filename='images/posters/avengers-doomsday.svg') }}" alt="Avengers: Doomsday poster" style="width:100%;border-radius:16px;box-shadow:0 20px 40px rgba(0,0,0,.5)" onerror="this.onerror=null;this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 300 450%22><rect width=%22300%22 height=%22450%22 fill=%22%230d2616%22/><text x=%22150%22 y=%22225%22 text-anchor=%22middle%22 fill=%22%23f5c518%22 font-family=%22Arial%22 font-weight=%22bold%22 font-size=%2224%22>DOOMSDAY</text></svg>'">
+    </div>
+  </div>
+</section>
+
+<!-- Trailer Modal -->
+<div id="trailerModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);backdrop-filter:blur(6px);z-index:100;align-items:center;justify-content:center">
+  <div style="background:#141B2D;border:1px solid #1f2a3e;border-radius:20px;padding:28px;max-width:560px;width:92%">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+      <h3 style="margin:0;font-family:'Outfit'">Avengers: Doomsday — Trailer</h3>
+      <button onclick="document.getElementById('trailerModal').style.display='none'" style="width:auto;padding:6px 12px;background:#374151;font-size:14px">✕ Close</button>
+    </div>
+    <div style="aspect-ratio:16/9;background:#0b0f19;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#8a93a5;font-size:14px">Trailer playback placeholder — embed YouTube/Vimeo here for demo.</div>
+    <p style="color:#9aa3b2;font-size:13px;margin-top:14px">Doctor Doom rises. The Avengers must unite across timelines in IMAX 3D.</p>
+  </div>
 </div>
-{% if movies %}
-<div class="grid">
-{% for m in movies %}
-<a href="{{ url_for('movie', mid=m.movie_id) }}" class="card" style="text-decoration:none;color:inherit">
-  <div class="movie-img">{{ m.title }}</div>
-  <div class="meta">{{ m.location }} &middot; {{ m.language }} &middot; {{ m.duration }}</div>
-  <div class="title">{{ m.title }}</div>
-  <div class="meta">{{ m.genre }} &middot; ⭐ {{ m.rating }}</div>
-  <div class="price">Rs.{{ m.price }}</div>
-  <button class="btn">Book Seat</button>
-</a>
-{% endfor %}
-</div>
-{% else %}
-<div class="empty">No movies found.</div>
-{% endif %}
+
+<section>
+  <div class="tabs-wrap">
+    <div class="tabs">
+      <button type="button" class="tab active" data-tab="now">Now Showing</button>
+      <button type="button" class="tab" data-tab="upcoming">Upcoming Releases</button>
+    </div>
+  </div>
+
+  <div class="movies" id="movieGrid">
+    {% set now_movies = movies[:4] %}
+    {% set upcoming_movies = movies[4:] %}
+    {% for m in now_movies %}
+    <a href="{{ url_for('movie', mid=m.movie_id) }}" class="card">
+      <div class="poster-wrap">
+        <img class="poster" src="{{ m.poster if m.poster else url_for('static', filename='images/posters/' + m.title|lower|replace(' ','-')|replace(':','')|replace('\'','') + '.svg') }}" alt="{{ m.title }}" loading="lazy" onerror="this.style.display='none';let d=document.createElement('div');d.className='poster-fallback';d.textContent='{{ m.title }}';this.parentNode.appendChild(d)">
+        <span class="badge rating" style="position:absolute;top:10px;right:10px">★ {{ m.rating }}/10</span>
+        <span class="badge imax" style="position:absolute;top:10px;left:10px">IMAX</span>
+      </div>
+      <div class="card-body">
+        <h3 class="title">{{ m.title }}</h3>
+        <div class="meta"><span><span class="rating">★</span> {{ m.rating }}/10</span>·<span>{{ m.genre }}</span>·<span>{{ m.duration }}</span></div>
+        <div class="meta"><span>{{ m.location }}</span>·<span>₹{{ m.price }}</span></div>
+        <button class="btn-card" type="button" onclick="event.preventDefault();location.href='{{ url_for('movie', mid=m.movie_id) }}'">Book Seats</button>
+      </div>
+    </a>
+    {% endfor %}
+
+    {% for m in upcoming_movies %}
+    <div class="card" data-upcoming="1" style="display:none">
+      <div class="poster-wrap">
+        <img class="poster" src="{{ m.poster if m.poster else url_for('static', filename='images/posters/' + m.title|lower|replace(' ','-')|replace(':','')|replace('\'','') + '.svg') }}" alt="{{ m.title }}" loading="lazy" onerror="this.style.display='none';let d=document.createElement('div');d.className='poster-fallback';d.textContent='{{ m.title }}';this.parentNode.appendChild(d)">
+        <span class="badge rating" style="position:absolute;top:10px;right:10px">★ {{ m.rating }}/10</span>
+        <span style="position:absolute;bottom:10px;left:10px;background:#f5c518;color:#141b2d;padding:4px 8px;border-radius:8px;font-weight:800;font-size:10px">In 12 days</span>
+      </div>
+      <div class="card-body">
+        <h3 class="title">{{ m.title }}</h3>
+        <div class="meta"><span>{{ m.genre }}</span>·<span>{{ m.duration }}</span></div>
+        <div class="meta">Releases <span style="color:#eef2f7;font-weight:700">{{ m.release_date if m.release_date else 'Dec 18' }}</span></div>
+        <button type="button" class="notify" onclick="this.classList.toggle('on');this.textContent=this.classList.contains('on')?'🔔 Notified':'Notify Me'">Notify Me</button>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
 <script>
-const q=document.getElementById('q'),g=document.getElementById('genre'),l=document.getElementById('location');
-const go=()=>location.search='?q='+encodeURIComponent(q.value)+'&genre='+g.value+'&location='+l.value;
-[q,g,l].forEach(el=>el.addEventListener('change',go));
-q.addEventListener('keyup',e=>{if(e.key==='Enter')go();});
+document.querySelectorAll('.tab').forEach(t=>{
+  t.addEventListener('click',()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+    t.classList.add('active');
+    const mode=t.dataset.tab;
+    document.querySelectorAll('[data-upcoming="1"]').forEach(c=>c.style.display = mode==='upcoming' ? 'flex' : 'none');
+    document.querySelectorAll('#movieGrid > a.card').forEach(c=>c.style.display = mode==='upcoming' ? 'none' : 'flex');
+  });
+});
 </script>
 {% endblock %}

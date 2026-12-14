@@ -20,9 +20,12 @@ for n, k in [("mm_users","email"), ("mm_bookings","booking_id")]:
     try: create(n, k)
     except Exception: print("exists:", n)
 
-# seed movies (same as in app.py)
+# seed movies (same as in app.py) + poster paths
 from app import SEED_MOVIES
-for m in SEED_MOVIES: movies.put_item(Item=m)
+POSTER = {"Avengers: Doomsday":"avengers-doomsday","Dune: Part Three":"dune-3","The Batman":"the-batman","Avengers: Secret Wars":"avengers-secret-wars","Ramayana: Part 1":"ramayana","The Odyssey":"the-odyssey","Spider-Man: Brand New Day":"spider-man","Spirit":"spirit"}
+for m in SEED_MOVIES:
+    m["poster"]=url_for_static(POSTER.get(m["title"],"spider-man")) if False else POSTER.get(m["title"],"spider-man")+".svg"
+    movies.put_item(Item=m)
 print("Seeded", len(SEED_MOVIES), "movies")
 
 try:

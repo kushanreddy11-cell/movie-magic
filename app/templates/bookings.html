@@ -1,9 +1,10 @@
 {% extends "base.html" %}
 {% block content %}
-<h1>My Bookings</h1>
+<section class="bookings">
+<h1>Your bookings.</h1>
 {% if bookings %}
 <table>
-<thead><tr><th>Booking ID</th><th>Movie</th><th>Showtime</th><th>Seats</th><th>Total</th><th>Date</th></tr></thead>
+<thead><tr><th>Booking</th><th>Movie</th><th>Showtime</th><th>Seats</th><th>Total</th><th>Date</th></tr></thead>
 <tbody>
 {% for b in bookings %}
 <tr>
@@ -11,12 +12,13 @@
 <td>{{ b.movie_title }}</td>
 <td>{{ b.showtime }}</td>
 <td>{{ b.seats | join(', ') }}</td>
-<td>Rs.{{ b.total_amount }}</td>
+<td>₹{{ b.total_amount }}</td>
 <td>{{ b.created_at[:10] }}</td>
 </tr>
 {% endfor %}
 </tbody></table>
 {% else %}
-<div class="empty">No bookings yet. Go watch a movie!</div>
+<div class="empty">No bookings yet. Pick a film and grab your seats.</div>
 {% endif %}
+</section>
 {% endblock %}

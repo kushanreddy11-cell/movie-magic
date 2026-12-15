@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 450" width="300" height="450">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1a0d02"/><stop offset="60%" stop-color="#5c2a05"/><stop offset="100%" stop-color="#130a02"/></linearGradient></defs>
+  <rect width="300" height="450" fill="url(#g)"/>
+  <g stroke="#f5c518" stroke-width="3" fill="none"><path d="M150 70 V240"/><path d="M90 120 Q150 150 210 120"/><circle cx="150" cy="78" r="12" fill="#f5c518" stroke="none"/></g>
+  <path d="M150 120 Q110 160 115 240 Q150 260 185 240 Q190 160 150 120 Z" fill="#f5c518" opacity="0.9"/>
+  <text x="150" y="330" text-anchor="middle" font-family="Arial, sans-serif" font-size="28" font-weight="900" fill="#ffe9b0" letter-spacing="3">RAMAYANA</text>
+  <text x="150" y="356" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#f5c518" letter-spacing="4">PART ONE</text>
+  <text x="150" y="390" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#d9b26a" letter-spacing="3">IMAX</text>
+</svg>

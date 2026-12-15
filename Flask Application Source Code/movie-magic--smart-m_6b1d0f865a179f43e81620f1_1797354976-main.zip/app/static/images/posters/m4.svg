@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 450" width="300" height="450">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0d1120"/><stop offset="55%" stop-color="#7a1220"/><stop offset="100%" stop-color="#0d1120"/></linearGradient></defs>
+  <rect width="300" height="450" fill="url(#g)"/>
+  <g stroke="#c9d4e8" stroke-width="2" opacity="0.5"><path d="M30 280 V450 M90 260 V450 M210 260 V450 M270 280 V450" stroke="#39415a"/><path d="M20 60 Q150 28 280 60" fill="none"/></g>
+  <g fill="#ffffff"><path d="M118 140 Q150 125 182 140 L176 185 Q150 200 124 185 Z"/><path d="M128 150 Q150 140 172 150 L168 175 Q150 185 132 175 Z" fill="#0b0f19"/></g>
+  <text x="150" y="320" text-anchor="middle" font-family="Arial, sans-serif" font-size="24" font-weight="900" fill="#ffffff" letter-spacing="1">SPIDER-MAN</text>
+  <text x="150" y="348" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" fill="#f5c518" letter-spacing="3">BRAND NEW DAY</text>
+  <text x="150" y="380" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#9aa3b2" letter-spacing="3">3D</text>
+</svg>

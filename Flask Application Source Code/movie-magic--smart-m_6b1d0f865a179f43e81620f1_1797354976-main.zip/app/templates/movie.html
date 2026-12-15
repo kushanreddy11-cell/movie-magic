@@ -1,0 +1,300 @@
+{% extends "base.html" %}
+{% block title %}{{ movie.title }} — Select Seats | Movie Magic{% endblock %}
+
+{% block extra_css %}
+<style>
+.booking-layout {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 36px;
+  padding: 36px 0 120px;
+  align-items: start;
+}
+
+.detail-poster {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 18px;
+  border: 1px solid var(--line-strong);
+  box-shadow: var(--shadow-card);
+}
+
+.movie-heading {
+  font-family: "Outfit", sans-serif;
+  font-size: clamp(1.8rem, 3.5vw, 2.5rem);
+  font-weight: 900;
+  margin: 0 0 10px;
+  line-height: 1.1;
+}
+
+.movie-specs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 0.9rem;
+  margin-bottom: 24px;
+}
+
+.auditorium-box {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 28px 24px;
+}
+
+.screen-arc {
+  max-width: 540px;
+  height: 22px;
+  margin: 0 auto 8px;
+  border-top: 4px solid var(--accent);
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  box-shadow: 0 -6px 24px rgba(229, 9, 20, 0.35);
+}
+
+.screen-label {
+  text-align: center;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  color: var(--muted);
+  margin-bottom: 22px;
+}
+
+.seat-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+  margin-bottom: 24px;
+  font-size: 0.82rem;
+  color: #cfd7e3;
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  display: inline-block;
+}
+
+.seat-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  overflow-x: auto;
+  padding-bottom: 8px;
+}
+
+.seat-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.row-label {
+  width: 22px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--muted);
+  text-align: center;
+}
+
+.seat-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s var(--ease), box-shadow 0.15s var(--ease);
+}
+
+.seat-btn:hover:not(:disabled) { transform: scale(1.08); }
+.seat-btn.vip { background: rgba(245, 197, 24, 0.18); color: var(--gold); border-color: rgba(245, 197, 24, 0.45); }
+.seat-btn.exec { background: rgba(139, 92, 246, 0.18); color: #c4b5fd; border-color: rgba(167, 139, 250, 0.45); }
+.seat-btn.classic { background: var(--surface-2); color: #dce3ee; }
+
+.seat-btn.selected {
+  background: var(--accent) !important;
+  color: #fff !important;
+  border-color: #fff;
+  box-shadow: 0 0 14px rgba(229, 9, 20, 0.65);
+}
+
+.seat-btn.booked, .seat-btn:disabled {
+  background: rgba(255, 255, 255, 0.03);
+  color: rgba(152, 162, 179, 0.35);
+  border-color: rgba(255, 255, 255, 0.06);
+  cursor: not-allowed;
+  transform: none;
+}
+
+.checkout-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 50;
+  background: rgba(9, 12, 20, 0.92);
+  backdrop-filter: blur(14px);
+  border-top: 1px solid var(--line-strong);
+  padding: 14px 0;
+}
+
+.checkout-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 820px) {
+  .booking-layout { grid-template-columns: 1fr; }
+  .detail-poster { max-width: 220px; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="booking-layout">
+  <div>
+    <img src="{{ url_for('static', filename='images/posters/' ~ (movie.poster or 'm1.jpg')) }}"
+         alt="{{ movie.title }}"
+         class="detail-poster"
+         onerror="this.src='{{ url_for('static', filename='images/posters/avengers-doomsday.svg') }}'">
+  </div>
+
+  <div>
+    <h1 class="movie-heading">{{ movie.title }}</h1>
+    <div class="movie-specs">
+      <span><strong style="color:var(--gold)">★ {{ movie.rating }}/10</strong></span>
+      <span>{{ movie.genre }}</span>
+      <span>{{ movie.duration }}</span>
+      <span>{{ movie.language }}</span>
+      <span>📍 {{ movie.location }} &middot; {{ movie.showtime }}</span>
+    </div>
+
+    <div class="auditorium-box">
+      <div class="screen-arc"></div>
+      <div class="screen-label">All Eyes This Way &mdash; Screen</div>
+
+      <div class="seat-legend">
+        <span class="legend-item"><i class="swatch" style="background:rgba(245,197,24,0.45)"></i> VIP Recliner (₹450)</span>
+        <span class="legend-item"><i class="swatch" style="background:rgba(139,92,246,0.45)"></i> Executive (₹320)</span>
+        <span class="legend-item"><i class="swatch" style="background:#334155"></i> Classic (₹{{ movie.price }})</span>
+        <span class="legend-item"><i class="swatch" style="background:var(--accent)"></i> Selected</span>
+        <span class="legend-item"><i class="swatch" style="background:rgba(255,255,255,0.08)"></i> Booked</span>
+      </div>
+
+      <div class="seat-rows" id="seatMap">
+        {% for row in "ABCDEFGHIJ" %}
+          <div class="seat-row">
+            <span class="row-label">{{ row }}</span>
+            {% for col in range(1, 11) %}
+              {% set seat = row ~ col %}
+              {% if row in ['A', 'B'] %}
+                {% set tier_class = 'vip' %}
+                {% set seat_price = 450 %}
+              {% elif row in ['C', 'D', 'E', 'F', 'G'] %}
+                {% set tier_class = 'exec' %}
+                {% set seat_price = 320 %}
+              {% else %}
+                {% set tier_class = 'classic' %}
+                {% set seat_price = movie.price|int %}
+              {% endif %}
+              {% set is_booked = seat in booked %}
+              <button type="button"
+                      class="seat-btn {{ tier_class }} {% if is_booked %}booked{% endif %}"
+                      data-seat="{{ seat }}"
+                      data-price="{{ seat_price }}"
+                      title="{{ seat }} — ₹{{ seat_price }}"
+                      {% if is_booked %}disabled{% endif %}>{{ col }}</button>
+            {% endfor %}
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="checkout-bar">
+  <div class="container checkout-inner">
+    <div>
+      <div style="font-weight:800;font-size:0.98rem">
+        <span id="selCount">0 seats selected</span>
+        <span id="selList" style="color:var(--muted);font-weight:500;font-size:0.88rem;margin-left:6px"></span>
+      </div>
+      <div style="font-size:0.82rem;color:var(--muted)">
+        Tickets ₹<span id="subtotal">0</span> + Booking Fee ₹<span id="fee">0</span> =
+        <strong style="color:var(--gold);font-size:0.92rem">₹<span id="total">0</span></strong>
+      </div>
+    </div>
+
+    <form method="post" action="{{ url_for('book', mid=movie.movie_id) }}" id="bookForm">
+      <input type="hidden" name="seats" id="seatInput">
+      <input type="hidden" name="total_amount" id="totalInput" value="0">
+      <button type="submit" class="btn btn-primary">Confirm Booking</button>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const selectedSeats = new Map();
+
+function refreshSummary() {
+  let subtotal = 0;
+  selectedSeats.forEach(price => { subtotal += price; });
+  const fee = selectedSeats.size > 0 ? Math.round(subtotal * 0.08) : 0;
+  const total = subtotal + fee;
+  const seatCodes = [...selectedSeats.keys()];
+
+  document.getElementById('selCount').textContent =
+    `${selectedSeats.size} ${selectedSeats.size === 1 ? 'seat' : 'seats'} selected`;
+  document.getElementById('selList').textContent =
+    seatCodes.length ? `(${seatCodes.join(', ')})` : '';
+  document.getElementById('subtotal').textContent = subtotal;
+  document.getElementById('fee').textContent = fee;
+  document.getElementById('total').textContent = total;
+  document.getElementById('seatInput').value = seatCodes.join(',');
+  document.getElementById('totalInput').value = total;
+}
+
+document.querySelectorAll('.seat-btn:not(.booked)').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const code = btn.dataset.seat;
+    const price = parseInt(btn.dataset.price, 10) || 250;
+    if (selectedSeats.has(code)) {
+      selectedSeats.delete(code);
+      btn.classList.remove('selected');
+    } else {
+      selectedSeats.set(code, price);
+      btn.classList.add('selected');
+    }
+    refreshSummary();
+  });
+});
+
+document.getElementById('bookForm').addEventListener('submit', (e) => {
+  if (selectedSeats.size === 0) {
+    e.preventDefault();
+    alert('Please select at least one seat before confirming.');
+  }
+});
+
+refreshSummary();
+</script>
+{% endblock %}

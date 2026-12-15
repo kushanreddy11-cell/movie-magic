@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Account Access — Movie Magic{% endblock %}
+
+{% block content %}
+<div class="auth-card" style="max-width:480px;text-align:center">
+  <div class="eyebrow" style="justify-content:center;margin-bottom:8px">Movie Magic Member Pass</div>
+  <h1>Your Cinema Account</h1>
+  <p>Sign in to manage bookings or register a new account to reserve seats.</p>
+
+  <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+    <a href="{{ url_for('login') }}" class="btn btn-primary" style="flex:1;min-width:140px">Sign In</a>
+    <a href="{{ url_for('register') }}" class="btn btn-secondary" style="flex:1;min-width:140px">Create Account</a>
+  </div>
+</div>
+{% endblock %}

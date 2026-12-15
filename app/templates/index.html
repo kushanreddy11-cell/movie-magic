@@ -1,93 +1,527 @@
 {% extends "base.html" %}
-{% block content %}
+{% block title %}Movie Magic — Book Movie Tickets &amp; IMAX Shows{% endblock %}
 
-<section class="hero">
-  <div class="hero-card">
-    <div class="hero-rank"><span>1</span> <span style="margin-left:4px;font-size:12px;letter-spacing:.4px">PREMIERE</span></div>
-    <div class="hero-content">
-      <div class="hero-eyebrow">Featured Premiere</div>
-      <h1 class="hero-title">Avengers: Doomsday</h1>
-      <div class="hero-meta">
-        <span class="badge rating">★ 9.2/10</span>
-        <span class="badge imax">IMAX 3D</span>
-        <span class="badge dolby">Dolby Atmos</span>
-        <span style="margin-left:6px;color:#9aa3b2">2h 48m · UA 13+</span>
-      </div>
-      <a href="{{ url_for('movie', mid=hero_movie.movie_id) if hero_movie else url_for('index') }}" class="btn-hero">Book Tickets</a>
-      <button type="button" class="hero-trailer" onclick="document.getElementById('trailerModal').style.display='flex'">▶ Watch Trailer</button>
+{% block extra_css %}
+<style>
+.hero-banner {
+  margin-top: 28px;
+  border-radius: 24px;
+  border: 1px solid var(--line-strong);
+  background:
+    linear-gradient(105deg, rgba(9, 12, 20, 0.96) 0%, rgba(15, 22, 38, 0.88) 55%, rgba(229, 9, 20, 0.14) 100%),
+    var(--surface);
+  padding: 36px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 32px;
+  box-shadow: var(--shadow-card);
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 12px;
+}
+
+.hero-title {
+  font-family: "Outfit", sans-serif;
+  font-size: clamp(2rem, 4.4vw, 3.2rem);
+  font-weight: 900;
+  line-height: 1.06;
+  letter-spacing: -0.025em;
+  margin: 0 0 16px;
+  color: #fff;
+}
+
+.meta-strip {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 24px;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.pill-rating {
+  background: rgba(22, 163, 74, 0.18);
+  color: #86efac;
+  border: 1px solid rgba(34, 197, 94, 0.35);
+}
+
+.pill-imax {
+  background: rgba(14, 165, 233, 0.18);
+  color: #7dd3fc;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+}
+
+.pill-dolby {
+  background: rgba(139, 92, 246, 0.18);
+  color: #c4b5fd;
+  border: 1px solid rgba(167, 139, 250, 0.35);
+}
+
+.hero-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.hero-poster-box {
+  width: 205px;
+  aspect-ratio: 2 / 3;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.55);
+  background: var(--surface-2);
+}
+
+.hero-poster-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Filter & Tabs Bar */
+.catalog-section { margin-top: 44px; }
+
+.catalog-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.tabs {
+  display: inline-flex;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 4px;
+  gap: 4px;
+}
+
+.tab-btn {
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  padding: 9px 18px;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: background-color 0.2s var(--ease), color 0.2s var(--ease);
+}
+
+.tab-btn.active {
+  background: var(--accent);
+  color: #fff;
+}
+
+.filter-form {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.filter-input, .filter-select {
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  color: #fff;
+  border-radius: var(--radius-sm);
+  padding: 9px 13px;
+  font-family: inherit;
+  font-size: 0.86rem;
+}
+
+.filter-input { min-width: 190px; }
+.filter-input::placeholder { color: var(--muted); }
+
+/* Movie Grid */
+.movie-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
+  gap: 22px;
+}
+
+.movie-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.24s var(--ease), border-color 0.24s var(--ease), box-shadow 0.24s var(--ease);
+}
+
+.movie-card:hover {
+  transform: translateY(-5px);
+  border-color: var(--line-strong);
+  box-shadow: var(--shadow-card);
+}
+
+.poster-frame {
+  position: relative;
+  aspect-ratio: 2 / 3;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.poster-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.35s var(--ease);
+}
+
+.movie-card:hover .poster-frame img { transform: scale(1.04); }
+
+.poster-score {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: rgba(9, 12, 20, 0.86);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(245, 197, 24, 0.35);
+  color: var(--gold);
+  font-size: 0.76rem;
+  font-weight: 800;
+  padding: 4px 9px;
+  border-radius: 8px;
+}
+
+.poster-tag {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  background: rgba(229, 9, 20, 0.9);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  padding: 4px 8px;
+  border-radius: 7px;
+  text-transform: uppercase;
+}
+
+.poster-date {
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  background: var(--gold);
+  color: #111624;
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 4px 9px;
+  border-radius: 7px;
+}
+
+.card-content {
+  padding: 15px 16px 17px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+.movie-title {
+  margin: 0;
+  font-family: "Outfit", sans-serif;
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: #fff;
+  line-height: 1.25;
+}
+
+.movie-sub {
+  font-size: 0.8rem;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.card-footer {
+  margin-top: auto;
+  padding-top: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.price-tag {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: #fff;
+}
+
+.notify-btn.active {
+  border-color: var(--gold);
+  color: var(--gold);
+  background: rgba(245, 197, 24, 0.1);
+}
+
+.empty-state {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 56px 20px;
+  background: var(--surface);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-lg);
+  color: var(--muted);
+}
+
+/* Modal */
+.modal-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(0, 0, 0, 0.78);
+  backdrop-filter: blur(6px);
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.modal-backdrop.open { display: flex; }
+
+.modal-panel {
+  width: 100%;
+  max-width: 600px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  box-shadow: var(--shadow-card);
+}
+
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.modal-head h2 {
+  margin: 0;
+  font-family: "Outfit", sans-serif;
+  font-size: 1.25rem;
+}
+
+.trailer-screen {
+  aspect-ratio: 16 / 9;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #121a2f, #090c14);
+  border: 1px solid var(--line);
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: 20px;
+  color: var(--muted);
+}
+
+@media (max-width: 820px) {
+  .hero-banner {
+    grid-template-columns: 1fr;
+    padding: 26px 22px;
+  }
+  .hero-poster-box { display: none; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+{% set featured = hero_movie or (movies[0] if movies else None) %}
+
+{% if featured %}
+<section class="hero-banner">
+  <div>
+    <div class="eyebrow">● Featured Premiere</div>
+    <h1 class="hero-title">{{ featured.title }}</h1>
+    <div class="meta-strip">
+      <span class="pill pill-rating">★ {{ featured.rating }}/10</span>
+      <span class="pill pill-imax">IMAX 3D</span>
+      <span class="pill pill-dolby">Dolby Atmos</span>
+      <span>{{ featured.duration }}</span>
+      <span>&middot;</span>
+      <span>{{ featured.language }}</span>
+      <span>&middot;</span>
+      <span>{{ featured.genre }}</span>
     </div>
-    <div style="flex:0 0 160px;max-width:160px;width:160px">
-      <img src="{{ url_for('static', filename='images/posters/avengers-doomsday.svg') }}" alt="Avengers: Doomsday poster" style="width:100%;border-radius:16px;box-shadow:0 20px 40px rgba(0,0,0,.5)" onerror="this.onerror=null;this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 300 450%22><rect width=%22300%22 height=%22450%22 fill=%22%230d2616%22/><text x=%22150%22 y=%22225%22 text-anchor=%22middle%22 fill=%22%23f5c518%22 font-family=%22Arial%22 font-weight=%22bold%22 font-size=%2224%22>DOOMSDAY</text></svg>'">
+    <div class="hero-actions">
+      <a href="{{ url_for('movie', mid=featured.movie_id) }}" class="btn btn-primary">Book Tickets &mdash; ₹{{ featured.price }}</a>
+      <button type="button" class="btn btn-secondary" id="openTrailerBtn">▶ Watch Trailer</button>
     </div>
+  </div>
+
+  <a href="{{ url_for('movie', mid=featured.movie_id) }}" class="hero-poster-box" aria-label="{{ featured.title }} poster">
+    <img src="{{ url_for('static', filename='images/posters/' ~ (featured.poster or 'm1.jpg')) }}"
+         alt="{{ featured.title }}"
+         onerror="this.src='{{ url_for('static', filename='images/posters/avengers-doomsday.svg') }}'">
+  </a>
+</section>
+{% endif %}
+
+<section class="catalog-section" id="catalog">
+  <div class="catalog-toolbar">
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab-btn active" data-tab="now">Now Showing</button>
+      <button type="button" class="tab-btn" data-tab="upcoming">Upcoming</button>
+    </div>
+
+    <form class="filter-form" method="get" action="{{ url_for('index') }}">
+      <input type="text" name="q" class="filter-input" placeholder="Search movies..." value="{{ request.args.get('q', '') }}">
+      <select name="location" class="filter-select">
+        <option value="">All Cities</option>
+        {% for loc in locations %}
+          <option value="{{ loc }}" {% if request.args.get('location') == loc %}selected{% endif %}>{{ loc }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn-secondary">Filter</button>
+      {% if request.args.get('q') or request.args.get('location') %}
+        <a href="{{ url_for('index') }}" class="btn btn-ghost">Reset</a>
+      {% endif %}
+    </form>
+  </div>
+
+  {% set now_movies = movies[:4] %}
+  {% set upcoming_movies = movies[4:] %}
+
+  <div class="movie-grid" id="nowGrid">
+    {% for m in now_movies %}
+      <article class="movie-card">
+        <a href="{{ url_for('movie', mid=m.movie_id) }}" class="poster-frame">
+          <img src="{{ url_for('static', filename='images/posters/' ~ (m.poster or 'm1.jpg')) }}"
+               alt="{{ m.title }}"
+               loading="lazy"
+               onerror="this.src='{{ url_for('static', filename='images/posters/avengers-doomsday.svg') }}'">
+          <span class="poster-tag">IMAX</span>
+          <span class="poster-score">★ {{ m.rating }}</span>
+        </a>
+        <div class="card-content">
+          <a href="{{ url_for('movie', mid=m.movie_id) }}"><h2 class="movie-title">{{ m.title }}</h2></a>
+          <div class="movie-sub">
+            <span>{{ m.genre }}</span>
+            <span>{{ m.duration }}</span>
+          </div>
+          <div class="movie-sub">
+            <span>{{ m.location }} &middot; {{ m.showtime }}</span>
+          </div>
+          <div class="card-footer">
+            <span class="price-tag">₹{{ m.price }}</span>
+            <a href="{{ url_for('movie', mid=m.movie_id) }}" class="btn btn-primary">Book Seats</a>
+          </div>
+        </div>
+      </article>
+    {% else %}
+      <div class="empty-state">No movies match your current search or city filter.</div>
+    {% endfor %}
+  </div>
+
+  <div class="movie-grid" id="upcomingGrid" style="display:none">
+    {% for m in upcoming_movies %}
+      <article class="movie-card">
+        <div class="poster-frame">
+          <img src="{{ url_for('static', filename='images/posters/' ~ (m.poster or 'm1.jpg')) }}"
+               alt="{{ m.title }}"
+               loading="lazy"
+               onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/posters/avengers-doomsday.svg') }}'">
+          <span class="poster-score">★ {{ m.rating }}</span>
+          <span class="poster-date">{{ m.release_date or 'Coming Soon' }}</span>
+        </div>
+        <div class="card-content">
+          <h2 class="movie-title">{{ m.title }}</h2>
+          <div class="movie-sub">
+            <span>{{ m.genre }}</span>
+            <span>{{ m.language }}</span>
+          </div>
+          <div class="card-footer">
+            <span class="movie-sub" style="margin:0">Releases <strong>{{ m.release_date or 'Dec 18' }}</strong></span>
+            <button type="button" class="btn btn-ghost notify-btn" onclick="this.classList.toggle('active'); this.textContent = this.classList.contains('active') ? '🔔 Alert Set' : 'Notify Me';">Notify Me</button>
+          </div>
+        </div>
+      </article>
+    {% else %}
+      <div class="empty-state">No upcoming releases listed right now.</div>
+    {% endfor %}
   </div>
 </section>
 
-<!-- Trailer Modal -->
-<div id="trailerModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);backdrop-filter:blur(6px);z-index:100;align-items:center;justify-content:center">
-  <div style="background:#141B2D;border:1px solid #1f2a3e;border-radius:20px;padding:28px;max-width:560px;width:92%">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
-      <h3 style="margin:0;font-family:'Outfit'">Avengers: Doomsday — Trailer</h3>
-      <button onclick="document.getElementById('trailerModal').style.display='none'" style="width:auto;padding:6px 12px;background:#374151;font-size:14px">✕ Close</button>
+{% if featured %}
+<div class="modal-backdrop" id="trailerModal" role="dialog" aria-modal="true" aria-labelledby="trailerTitle">
+  <div class="modal-panel">
+    <div class="modal-head">
+      <h2 id="trailerTitle">{{ featured.title }} &mdash; Official Preview</h2>
+      <button type="button" class="btn btn-ghost" id="closeTrailerBtn">✕ Close</button>
     </div>
-    <div style="aspect-ratio:16/9;background:#0b0f19;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#8a93a5;font-size:14px">Trailer playback placeholder — embed YouTube/Vimeo here for demo.</div>
-    <p style="color:#9aa3b2;font-size:13px;margin-top:14px">Doctor Doom rises. The Avengers must unite across timelines in IMAX 3D.</p>
+    <div class="trailer-screen" style="padding:0;overflow:hidden">
+      <iframe id="trailerFrame" style="width:100%;height:100%;border:0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="{{ featured.title }} trailer"></iframe>
+    </div>
+    <p style="color:var(--muted);font-size:0.84rem;margin:12px 2px 0">Experience {{ featured.duration }} of {{ featured.genre }} in IMAX 3D &amp; Dolby Atmos. Audio stops automatically when you close this preview.</p>
   </div>
 </div>
+{% endif %}
+{% endblock %}
 
-<section>
-  <div class="tabs-wrap">
-    <div class="tabs">
-      <button type="button" class="tab active" data-tab="now">Now Showing</button>
-      <button type="button" class="tab" data-tab="upcoming">Upcoming Releases</button>
-    </div>
-  </div>
-
-  <div class="movies" id="movieGrid">
-    {% set now_movies = movies[:4] %}
-    {% set upcoming_movies = movies[4:] %}
-    {% for m in now_movies %}
-    <a href="{{ url_for('movie', mid=m.movie_id) }}" class="card">
-      <div class="poster-wrap">
-        <img class="poster" src="{{ m.poster if m.poster else url_for('static', filename='images/posters/' + m.title|lower|replace(' ','-')|replace(':','')|replace('\'','') + '.svg') }}" alt="{{ m.title }}" loading="lazy" onerror="this.style.display='none';let d=document.createElement('div');d.className='poster-fallback';d.textContent='{{ m.title }}';this.parentNode.appendChild(d)">
-        <span class="badge rating" style="position:absolute;top:10px;right:10px">★ {{ m.rating }}/10</span>
-        <span class="badge imax" style="position:absolute;top:10px;left:10px">IMAX</span>
-      </div>
-      <div class="card-body">
-        <h3 class="title">{{ m.title }}</h3>
-        <div class="meta"><span><span class="rating">★</span> {{ m.rating }}/10</span>·<span>{{ m.genre }}</span>·<span>{{ m.duration }}</span></div>
-        <div class="meta"><span>{{ m.location }}</span>·<span>₹{{ m.price }}</span></div>
-        <button class="btn-card" type="button" onclick="event.preventDefault();location.href='{{ url_for('movie', mid=m.movie_id) }}'">Book Seats</button>
-      </div>
-    </a>
-    {% endfor %}
-
-    {% for m in upcoming_movies %}
-    <div class="card" data-upcoming="1" style="display:none">
-      <div class="poster-wrap">
-        <img class="poster" src="{{ m.poster if m.poster else url_for('static', filename='images/posters/' + m.title|lower|replace(' ','-')|replace(':','')|replace('\'','') + '.svg') }}" alt="{{ m.title }}" loading="lazy" onerror="this.style.display='none';let d=document.createElement('div');d.className='poster-fallback';d.textContent='{{ m.title }}';this.parentNode.appendChild(d)">
-        <span class="badge rating" style="position:absolute;top:10px;right:10px">★ {{ m.rating }}/10</span>
-        <span style="position:absolute;bottom:10px;left:10px;background:#f5c518;color:#141b2d;padding:4px 8px;border-radius:8px;font-weight:800;font-size:10px">In 12 days</span>
-      </div>
-      <div class="card-body">
-        <h3 class="title">{{ m.title }}</h3>
-        <div class="meta"><span>{{ m.genre }}</span>·<span>{{ m.duration }}</span></div>
-        <div class="meta">Releases <span style="color:#eef2f7;font-weight:700">{{ m.release_date if m.release_date else 'Dec 18' }}</span></div>
-        <button type="button" class="notify" onclick="this.classList.toggle('on');this.textContent=this.classList.contains('on')?'🔔 Notified':'Notify Me'">Notify Me</button>
-      </div>
-    </div>
-    {% endfor %}
-  </div>
-</section>
-
+{% block extra_js %}
 <script>
-document.querySelectorAll('.tab').forEach(t=>{
-  t.addEventListener('click',()=>{
-    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
-    t.classList.add('active');
-    const mode=t.dataset.tab;
-    document.querySelectorAll('[data-upcoming="1"]').forEach(c=>c.style.display = mode==='upcoming' ? 'flex' : 'none');
-    document.querySelectorAll('#movieGrid > a.card').forEach(c=>c.style.display = mode==='upcoming' ? 'none' : 'flex');
+const tabButtons = document.querySelectorAll('.tab-btn');
+const nowGrid = document.getElementById('nowGrid');
+const upcomingGrid = document.getElementById('upcomingGrid');
+
+tabButtons.forEach(btn => {
+  btn.addEventListener('click', () => {
+    tabButtons.forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const isUpcoming = btn.dataset.tab === 'upcoming';
+    nowGrid.style.display = isUpcoming ? 'none' : 'grid';
+    upcomingGrid.style.display = isUpcoming ? 'grid' : 'none';
   });
 });
+
+const modal = document.getElementById('trailerModal');
+const openBtn = document.getElementById('openTrailerBtn');
+const closeBtn = document.getElementById('closeTrailerBtn');
+const trailerFrame = document.getElementById('trailerFrame');
+// Official Avengers: Doomsday teaser (YouTube). Loaded only on open; src cleared on close so playback/audio stops cleanly.
+const TRAILER_URL = 'https://www.youtube.com/embed/d96tuSFbK2k?autoplay=1&rel=0';
+function openTrailer(){ if(trailerFrame) trailerFrame.src = TRAILER_URL; modal.classList.add('open'); }
+function closeTrailer(){ if(trailerFrame) trailerFrame.src = ''; modal.classList.remove('open'); }
+if (openBtn && modal && closeBtn) {
+  openBtn.addEventListener('click', openTrailer);
+  closeBtn.addEventListener('click', closeTrailer);
+  modal.addEventListener('click', (e) => { if (e.target === modal) closeTrailer(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && modal.classList.contains('open')) closeTrailer(); });
+}
 </script>
 {% endblock %}

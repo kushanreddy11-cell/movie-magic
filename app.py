@@ -33,15 +33,18 @@ except Exception as e:
 
 # ---------- Local fallback data (only used before AWS setup) ----------
 SEED_MOVIES = [
-    {"movie_id":"m1","title":"Avengers: Doomsday","genre":"Sci-Fi / Action","location":"Mumbai","language":"English","duration":"2h 48m","rating":"9.2","price":350,"showtime":"19:00 PM","release_date":"Now Showing"},
-    {"movie_id":"m2","title":"Dune: Part Three","genre":"Sci-Fi / Epic","location":"Mumbai","language":"English","duration":"2h 45m","rating":"8.8","price":320,"showtime":"21:00 PM","release_date":"Now Showing"},
-    {"movie_id":"m3","title":"The Batman","genre":"Crime / Action / Noir","location":"Mumbai","language":"English","duration":"2h 20m","rating":"8.9","price":300,"showtime":"18:00 PM","release_date":"Now Showing"},
-    {"movie_id":"m4","title":"Spider-Man: Brand New Day","genre":"Action / Adventure","location":"Mumbai","language":"English","duration":"2h 10m","rating":"8.4","price":280,"showtime":"18:00 PM","release_date":"Now Showing"},
-    {"movie_id":"m5","title":"Avengers: Secret Wars","genre":"Sci-Fi / Superhero","location":"Mumbai","language":"English","duration":"2h 30m","rating":"8.5","price":330,"showtime":"19:30 PM","release_date":"Dec 18"},
-    {"movie_id":"m6","title":"Ramayana: Part 1","genre":"Epic / Mythology","location":"Mumbai","language":"Hindi","duration":"3h 00m","rating":"9.0","price":300,"showtime":"18:30 PM","release_date":"Dec 20"},
-    {"movie_id":"m7","title":"The Odyssey","genre":"Adventure / Epic","location":"Mumbai","language":"English","duration":"3h 10m","rating":"8.7","price":310,"showtime":"20:00 PM","release_date":"Dec 22"},
-    {"movie_id":"m8","title":"Spirit","genre":"Action / Thriller","location":"Mumbai","language":"English","duration":"2h 05m","rating":"8.6","price":270,"showtime":"19:00 PM","release_date":"Dec 25"}
+    {"movie_id":"m1","title":"Avengers: Doomsday","genre":"Sci-Fi / Action","location":"Mumbai","language":"English","duration":"2h 48m","rating":"9.2","price":350,"showtime":"19:00 PM","release_date":"Now Showing","poster":"m1.jpg"},
+    {"movie_id":"m2","title":"Dune: Part Three","genre":"Sci-Fi / Epic","location":"Mumbai","language":"English","duration":"2h 45m","rating":"8.8","price":320,"showtime":"21:00 PM","release_date":"Now Showing","poster":"m2.jpg"},
+    {"movie_id":"m3","title":"The Batman","genre":"Crime / Action / Noir","location":"Mumbai","language":"English","duration":"2h 20m","rating":"8.9","price":300,"showtime":"18:00 PM","release_date":"Now Showing","poster":"m3.jpg"},
+    {"movie_id":"m4","title":"Spider-Man: Brand New Day","genre":"Action / Adventure","location":"Mumbai","language":"English","duration":"2h 10m","rating":"8.4","price":280,"showtime":"18:00 PM","release_date":"Now Showing","poster":"m4.jpg"},
+    {"movie_id":"m5","title":"Avengers: Secret Wars","genre":"Sci-Fi / Superhero","location":"Mumbai","language":"English","duration":"2h 30m","rating":"8.5","price":330,"showtime":"19:30 PM","release_date":"Dec 18","poster":"m5.webp"},
+    {"movie_id":"m6","title":"Ramayana: Part 1","genre":"Epic / Mythology","location":"Mumbai","language":"Hindi","duration":"3h 00m","rating":"9.0","price":300,"showtime":"18:30 PM","release_date":"Dec 20","poster":"m6.jpg"},
+    {"movie_id":"m7","title":"The Odyssey","genre":"Adventure / Epic","location":"Mumbai","language":"English","duration":"3h 10m","rating":"8.7","price":310,"showtime":"20:00 PM","release_date":"Dec 22","poster":"m7.jpg"},
+    {"movie_id":"m8","title":"Spirit","genre":"Action / Thriller","location":"Mumbai","language":"English","duration":"2h 05m","rating":"8.6","price":270,"showtime":"19:00 PM","release_date":"Dec 25","poster":"m8.jpg"}
 ]
+
+# movie_id -> poster filename in static/images/posters/ (used for DynamoDB movies that may lack a poster field)
+POSTER_MAP = {m["movie_id"]: m["poster"] for m in SEED_MOVIES}
 
 local_users, local_bookings = {}, []
 
@@ -61,6 +64,11 @@ def create_user(name, email, pw_hash):
     else: local_users[email] = user
     return user
 
+def _with_poster(m):
+    if m and not m.get("poster"):
+        m = dict(m); m["poster"] = POSTER_MAP.get(m.get("movie_id"), "m1.jpg")
+    return m
+
 def list_movies(q="", genre="", location=""):
     if dynamodb:
         items = table(MOVIES_TABLE).scan()["Items"]
@@ -71,13 +79,13 @@ def list_movies(q="", genre="", location=""):
         if q and q.lower() not in m["title"].lower(): continue
         if genre and m.get("genre") != genre: continue
         if location and m.get("location") != location: continue
-        out.append(m)
+        out.append(_with_poster(m))
     return out
 
 def get_movie(mid):
     if dynamodb:
-        return table(MOVIES_TABLE).get_item(Key={"movie_id": mid}).get("Item")
-    return next((m for m in SEED_MOVIES if m["movie_id"] == mid), None)
+        return _with_poster(table(MOVIES_TABLE).get_item(Key={"movie_id": mid}).get("Item"))
+    return _with_poster(next((m for m in SEED_MOVIES if m["movie_id"] == mid), None))
 
 def get_booked_seats(mid):
     seats = set()
@@ -169,17 +177,26 @@ def book(mid):
     if conflict:
         flash(f"Seats already booked: {', '.join(sorted(conflict))}"); return redirect(url_for("movie", mid=mid))
     user = get_user(session["email"])
+    tier_prices = {"A": 450, "B": 450, "C": 320, "D": 320, "E": 320, "F": 320, "G": 320}
+    base_price = int(m.get("price", 250))
+    subtotal = sum(tier_prices.get(s[0].upper(), base_price) for s in chosen)
+    total_amount = subtotal + round(subtotal * 0.08)
+
     booking = {
         "booking_id": str(uuid.uuid4())[:8].upper(),
-        "user_email": session["email"], "movie_id": mid, "movie_title": m["title"],
-        "showtime": m.get("showtime",""), "seats": chosen,
-        "total_amount": int(m.get("price",250)) * len(chosen),
+        "user_email": session["email"],
+        "movie_id": mid,
+        "movie_title": m["title"],
+        "showtime": m.get("showtime", ""),
+        "seats": chosen,
+        "total_amount": total_amount,
         "created_at": datetime.now(timezone.utc).isoformat(),
     }
     create_booking(booking)
     send_confirmation_email(booking, user)   # -> SNS
     flash(f"Booking confirmed! ID {booking['booking_id']} - confirmation sent via SNS email.")
     return redirect(url_for("ticket", bid=booking["booking_id"]))
+    
 
 @app.route("/my-bookings")
 def my_bookings():
@@ -192,6 +209,7 @@ def ticket(bid):
     bookings = user_bookings(session["email"])
     b = next((x for x in bookings if x["booking_id"] == bid), None)
     if not b: flash("Booking not found"); return redirect(url_for("my_bookings"))
+    b = dict(b); b["poster"] = POSTER_MAP.get(b.get("movie_id"), "m1.jpg")
     return render_template("ticket.html", booking=b, user={"email":session["email"],"name":session.get("name","Guest")})
 
 if __name__ == "__main__":

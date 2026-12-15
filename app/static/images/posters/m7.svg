@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 450" width="300" height="450">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#07182b"/><stop offset="60%" stop-color="#0f3a5c"/><stop offset="100%" stop-color="#050d18"/></linearGradient></defs>
+  <rect width="300" height="450" fill="url(#g)"/>
+  <circle cx="225" cy="85" r="28" fill="#f5c518"/>
+  <g stroke="#8ec9e8" stroke-width="3" fill="none"><path d="M20 285 Q60 260 100 285 T180 285 T260 285 T300 285"/><path d="M10 315 Q50 292 90 315 T170 315 T250 315 T300 315" opacity="0.7"/></g>
+  <path d="M105 285 L150 205 L195 285 Z" fill="#eaf6ff"/><rect x="145" y="190" width="10" height="95" fill="#d9b26a"/><path d="M155 195 L195 250 L155 250 Z" fill="#f5c518"/>
+  <text x="150" y="375" text-anchor="middle" font-family="Arial, sans-serif" font-size="26" font-weight="900" fill="#eaf6ff" letter-spacing="3">THE ODYSSEY</text>
+  <text x="150" y="405" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#8ec9e8" letter-spacing="3">IMAX</text>
+</svg>

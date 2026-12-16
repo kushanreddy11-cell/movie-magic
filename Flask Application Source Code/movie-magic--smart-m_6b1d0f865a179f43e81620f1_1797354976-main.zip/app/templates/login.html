@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Sign In — Movie Magic{% endblock %}
+
+{% block content %}
+<div class="auth-card">
+  <div class="eyebrow" style="margin-bottom:8px">Welcome Back</div>
+  <h1>Sign In</h1>
+  <p>Access your Movie Magic reservations and digital passes.</p>
+
+  <form method="post" action="{{ url_for('login') }}">
+    <div class="field">
+      <label for="email">Email Address</label>
+      <input type="email" id="email" name="email" placeholder="you@example.com" required autofocus>
+    </div>
+
+    <div class="field">
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password" placeholder="Enter your password" required>
+    </div>
+
+    <button type="submit" class="btn btn-primary" style="width:100%;padding:12px 18px;font-size:0.95rem;margin-top:6px">
+      Sign In
+    </button>
+  </form>
+
+  <div style="margin-top:20px;text-align:center;font-size:0.88rem;color:var(--muted)">
+    New to Movie Magic?
+    <a href="{{ url_for('register') }}" style="color:#fff;font-weight:700;text-decoration:underline">Create an account</a>
+  </div>
+</div>
+{% endblock %}

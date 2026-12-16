@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Create Account — Movie Magic{% endblock %}
+
+{% block content %}
+<div class="auth-card">
+  <div class="eyebrow" style="margin-bottom:8px">Join Movie Magic</div>
+  <h1>Create Account</h1>
+  <p>Book IMAX &amp; recliner seats faster and get instant email confirmations.</p>
+
+  <form method="post" action="{{ url_for('register') }}">
+    <div class="field">
+      <label for="name">Full Name</label>
+      <input type="text" id="name" name="name" placeholder="Kushan Reddy" required autofocus>
+    </div>
+
+    <div class="field">
+      <label for="email">Email Address</label>
+      <input type="email" id="email" name="email" placeholder="you@example.com" required>
+    </div>
+
+    <div class="field">
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password" placeholder="Create a strong password" required>
+    </div>
+
+    <button type="submit" class="btn btn-primary" style="width:100%;padding:12px 18px;font-size:0.95rem;margin-top:6px">
+      Create Account
+    </button>
+  </form>
+
+  <div style="margin-top:20px;text-align:center;font-size:0.88rem;color:var(--muted)">
+    Already have an account?
+    <a href="{{ url_for('login') }}" style="color:#fff;font-weight:700;text-decoration:underline">Sign in</a>
+  </div>
+</div>
+{% endblock %}

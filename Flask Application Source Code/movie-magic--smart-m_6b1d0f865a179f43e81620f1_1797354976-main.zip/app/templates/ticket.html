@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+{% block title %}Ticket #{{ booking.booking_id }} — {{ booking.movie_title }} | Movie Magic{% endblock %}
+
+{% block extra_css %}
+<style>
+.ticket-page {
+  padding: 40px 0 80px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.ticket-pass {
+  width: 100%;
+  max-width: 720px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+}
+
+.ticket-top {
+  padding: 24px 28px;
+  background: linear-gradient(120deg, rgba(229, 9, 20, 0.22), rgba(17, 22, 36, 0.96) 55%, rgba(245, 197, 24, 0.1));
+  border-bottom: 1px dashed var(--line-strong);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.pass-eyebrow {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 4px;
+}
+
+.pass-movie {
+  margin: 0;
+  font-family: "Outfit", sans-serif;
+  font-size: 1.75rem;
+  font-weight: 900;
+  color: #fff;
+}
+
+.booking-ref {
+  text-align: right;
+  background: rgba(9, 12, 20, 0.65);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 14px;
+}
+
+.booking-ref span {
+  display: block;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.booking-ref strong {
+  font-family: "Outfit", sans-serif;
+  font-size: 1.1rem;
+  color: #fff;
+  letter-spacing: 0.06em;
+}
+
+.ticket-body {
+  padding: 26px 28px;
+  display: grid;
+  grid-template-columns: 128px 1fr;
+  gap: 24px;
+  align-items: center;
+}
+
+.ticket-poster {
+  width: 128px;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.detail-box {
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
+.detail-label {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+.detail-value {
+  font-weight: 700;
+  font-size: 0.98rem;
+  color: #fff;
+  word-break: break-word;
+}
+
+.detail-value.highlight {
+  color: var(--gold);
+  font-size: 1.08rem;
+}
+
+.ticket-actions {
+  width: 100%;
+  max-width: 720px;
+  margin-top: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 640px) {
+  .ticket-body { grid-template-columns: 1fr; }
+  .ticket-poster { width: 140px; }
+  .detail-grid { grid-template-columns: 1fr; }
+  .booking-ref { text-align: left; }
+}
+
+@media print {
+  .site-header, .site-footer, .ticket-actions, .flash-stack { display: none !important; }
+  body { background: #fff; color: #111; }
+  .ticket-pass { box-shadow: none; border-color: #ccc; background: #fff; color: #111; }
+  .pass-movie, .booking-ref strong, .detail-value { color: #111; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ticket-page">
+  <div class="ticket-pass">
+    <div class="ticket-top">
+      <div>
+        <div class="pass-eyebrow">✓ Confirmed E-Ticket</div>
+        <h1 class="pass-movie">{{ booking.movie_title }}</h1>
+      </div>
+      <div class="booking-ref">
+        <span>Booking ID</span>
+        <strong>#{{ booking.booking_id }}</strong>
+      </div>
+    </div>
+
+    <div class="ticket-body">
+      <img src="{{ url_for('static', filename='images/posters/' ~ (booking.poster or 'm1.jpg')) }}"
+           alt="{{ booking.movie_title }}"
+           class="ticket-poster"
+           onerror="this.src='{{ url_for('static', filename='images/posters/avengers-doomsday.svg') }}'">
+
+      <div class="detail-grid">
+        <div class="detail-box">
+          <div class="detail-label">Showtime</div>
+          <div class="detail-value">{{ booking.showtime or 'Standard Show' }}</div>
+        </div>
+
+        <div class="detail-box">
+          <div class="detail-label">Seats ({{ booking.seats|length }})</div>
+          <div class="detail-value highlight">{{ booking.seats | join(', ') }}</div>
+        </div>
+
+        <div class="detail-box">
+          <div class="detail-label">Guest</div>
+          <div class="detail-value">{{ user.name }}</div>
+          <div style="font-size:0.78rem;color:var(--muted);margin-top:2px">{{ user.email }}</div>
+        </div>
+
+        <div class="detail-box">
+          <div class="detail-label">Total Paid</div>
+          <div class="detail-value highlight">₹{{ booking.total_amount }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ticket-actions">
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <a href="{{ url_for('my_bookings') }}" class="btn btn-secondary">← All Bookings</a>
+      <a href="{{ url_for('index') }}" class="btn btn-ghost">Browse More Movies</a>
+    </div>
+    <button type="button" class="btn btn-primary" onclick="window.print()">🖨 Print / Save Pass</button>
+  </div>
+</div>
+{% endblock %}

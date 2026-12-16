@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}My Bookings — Movie Magic{% endblock %}
+
+{% block extra_css %}
+<style>
+.bookings-section {
+  padding: 40px 0 72px;
+}
+
+.bookings-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.bookings-header h1 {
+  margin: 0;
+  font-family: "Outfit", sans-serif;
+  font-size: clamp(1.8rem, 3.5vw, 2.4rem);
+  font-weight: 900;
+}
+
+.bookings-header p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.seat-chip {
+  display: inline-block;
+  padding: 4px 9px;
+  border-radius: 7px;
+  background: rgba(245, 197, 24, 0.14);
+  border: 1px solid rgba(245, 197, 24, 0.35);
+  color: var(--gold);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.empty-bookings {
+  background: var(--surface);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-lg);
+  padding: 56px 24px;
+  text-align: center;
+}
+
+.empty-bookings h2 {
+  margin: 0 0 8px;
+  font-family: "Outfit", sans-serif;
+  font-size: 1.4rem;
+}
+
+.empty-bookings p {
+  margin: 0 0 20px;
+  color: var(--muted);
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="bookings-section">
+  <div class="bookings-header">
+    <div>
+      <h1>My Bookings</h1>
+      <p>View your reserved seats, showtimes, and digital passes.</p>
+    </div>
+    <a href="{{ url_for('index') }}" class="btn btn-primary">+ Book New Tickets</a>
+  </div>
+
+  {% if bookings %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Booking ID</th>
+            <th>Movie</th>
+            <th>Showtime</th>
+            <th>Seats</th>
+            <th>Total</th>
+            <th>Pass</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for b in bookings %}
+            <tr>
+              <td><strong style="color:#fff">#{{ b.booking_id }}</strong></td>
+              <td>
+                <a href="{{ url_for('movie', mid=b.movie_id) }}" style="font-weight:700;color:#fff">
+                  {{ b.movie_title }}
+                </a>
+              </td>
+              <td style="color:var(--muted)">{{ b.showtime or '—' }}</td>
+              <td><span class="seat-chip">{{ b.seats | join(', ') }}</span></td>
+              <td><strong style="color:var(--gold)">₹{{ b.total_amount }}</strong></td>
+              <td>
+                <a href="{{ url_for('ticket', bid=b.booking_id) }}" class="btn btn-secondary" style="padding:8px 13px;font-size:0.8rem">
+                  View Ticket
+                </a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-bookings">
+      <h2>No bookings yet</h2>
+      <p>Pick a showtime and reserve your favorite seats in just a few clicks.</p>
+      <a href="{{ url_for('index') }}" class="btn btn-primary">Explore Movies</a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}
